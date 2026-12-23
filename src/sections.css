@@ -1,0 +1,41 @@
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Prize pool */
+.prizes{background:var(--night);padding-block:clamp(80px,11vw,150px)}
+.pot{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 48px}
+.pot .total{font:400 clamp(4rem,11vw,9.5rem)/.8 var(--px);color:var(--gold)}
+.prizes .lead{margin-bottom:12px}
+#coin-key{font:400 1.5rem/1 var(--px);color:var(--peach)}
+.vault{width:min(100%,calc(60svh*1.8));margin:28px auto 0}
+.vault canvas{width:100%;height:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#purse{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding-top:22px}
+#purse li:first-child{order:1}#purse li:nth-child(2){order:0}#purse li:nth-child(3){order:2}
+#purse h3{color:var(--peach);font-size:clamp(1.2rem,2.4vw,1.75rem)}
+#purse .sum{font:400 clamp(1.7rem,5vw,4rem)/1 var(--px);margin-top:6px}
+#purse li:first-child .sum{color:var(--gold)}
+
+/* Venue */
+.venue{background:#7fd98a;color:var(--ink);padding-block:clamp(80px,10vw,130px)}
+.venue .lead{margin-bottom:36px}
+.venue-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px clamp(28px,4vw,60px);align-items:start}
+.map{position:relative;margin:0;background:var(--ink);padding:10px;box-shadow:12px 12px 0 #2f9e5a}
+.map-in{position:relative}
+.map canvas{width:100%;height:auto;cursor:pointer}
+#map-labels span{position:absolute;translate:-50% 0;background:var(--ink);color:var(--cream);font:400 clamp(.85rem,1.5vw,1.25rem)/1 var(--px);padding:3px 7px 4px;white-space:nowrap;pointer-events:none}
+#map-labels span.on{background:var(--gold);color:var(--ink)}
+#map-labels .goal{left:69.4%;top:9%;background:var(--crimson)}
+.map figcaption{color:var(--cream);font-size:1rem;padding:10px 4px 0}
+#routes button{width:100%;text-align:left;padding:11px 14px 13px;border-top:3px solid var(--ink);display:block}
+#routes li:last-child button{border-bottom:3px solid var(--ink)}
+#routes b{display:block;font:400 1.9rem/1 var(--px)}
+#routes span{font-size:1rem}
+#routes button:hover{background:#a5ecab}
+#routes button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+#routes button[aria-pressed=true] b{color:var(--gold)}
+#routes button:focus-visible{outline-color:var(--crimson);outline-offset:-4px}
+.way{margin:22px 0;font-size:1.15rem;min-height:4.7em}
+.place{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between;margin-top:44px;border-top:6px solid var(--ink);padding-top:24px}
+.place address{font-style:normal;font-size:1.2rem;max-width:34em}
+.place address b{display:block;font:400 2rem/1 var(--px);margin-bottom:6px}
+@media (max-width:900px){.venue-grid{grid-template-columns:minmax(0,1fr)}.map{box-shadow:6px 6px 0 #2f9e5a;padding:6px}.way{min-height:0}}
+@media (max-width:480px){#map-labels span{font-size:.8rem;padding:2px 4px 3px}}

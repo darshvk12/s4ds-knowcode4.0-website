@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KnowCode 4.0 | 36-hour hackathon at KJSIT, Mumbai</title>
+<meta name="description" content="KnowCode 4.0: Retro Arcade. A 36-hour in-person hackathon at KJSIT, Mumbai, 22 to 24 January 2027, run by the Society for Data Science student chapter.">
+<meta name="theme-color" content="#07060f">
+<meta property="og:title" content="KnowCode 4.0: Retro Arcade">
+<meta property="og:description" content="A 36-hour in-person hackathon at KJSIT, Mumbai, 22 to 24 January 2027. Insert coin to enter.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/img/og.png">
+<script>matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.add('motion')</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<script>
+/* Boot screen: a ship clears ten bugs as the page really loads, then the screen breaks up into blocks.
+   It is inline so it shows before anything else arrives. main.js reports progress through boot(0..1). */
+(() => {
+  const root = document.documentElement, still = !root.classList.contains('motion');
+  const cv = document.createElement('canvas'), c = cv.getContext('2d'), N = 10, INK = '#07060f';
+  cv.id = 'boot'; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;inset:0;z-index:100;width:100%;height:100%;background:' + INK;
+  document.body.prepend(cv); root.classList.add('boot');
+
+  let again = false; try { again = sessionStorage.getItem('kc4-boot'); sessionStorage.setItem('kc4-boot', 1); } catch {}
+  let goal = .1, p = 0, rate = still ? 9 : again ? 1.8 : .6, last = 0, full = 0, out = 0, W, H, S, D; const dead = [];
+  window.boot = (n) => { goal = Math.max(goal, n); };
+  const hurry = () => { goal = 1; rate = 4; }, wants = ['keydown', 'wheel', 'touchstart', 'pointerdown'];
+  wants.forEach((e) => addEventListener(e, hurry, { passive: true }));
+  const cap = setTimeout(hurry, 7000); // never hold anyone at the door
+
+  const rnd = (i) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5; return s - Math.floor(s); };
+  const px = (rows, colors, x, y) => rows.forEach((r, j) => [...r].forEach((k, i) => { if (colors[k]) { c.fillStyle = colors[k]; c.fillRect(x + i * S, y + j * S, S, S); } }));
+  const ship = ['......w......', '......w......', '.....www.....', '.....wcw.....', '.....wcw.....', '..r..www..r..', '..w.wwwww.w..', '..wwwwrwwww..', '.wwwwrrrwwww.', 'wwwwwrrrwwwww', 'w.wwwwwwwww.w', 'w..w.ooo.w..w'];
+  const bug = [['.a.......a.', '..a.....a..', '...aaaaa...', '.a.akbka.a.', 'a.aaaaaaa.a', '.aabbabbaa.', 'a.aabababa.', '.a.aaaaa.a.', 'a...a.a...a'], ['...a...a...', '...a...a...', 'a..aaaaa..a', '.a.akbka.a.', '..aaaaaaa..', 'aaabbabbaaa', '..aabababa.', '.a.aaaaa.a.', 'a..a...a..a']];
+  const coin = ['..yyy..', '.ywyyo.', 'ywyyyyo', 'ywyyyyo', 'yyyyyyo', '.yyyyo.', '..ooo..'];
+  const hues = [['#cb2340', '#f5c22e'], ['#e85cd8', '#fff0c4'], ['#6fe07a', '#f5c22e'], ['#5de6f0', '#cb2340']];
+  const logo = new Image(); logo.src = '/img/logo.svg';
+
+  function size() { D = Math.min(2, devicePixelRatio || 1); W = cv.width = Math.round(innerWidth * D); H = cv.height = Math.round(innerHeight * D); S = Math.max(2, Math.floor(Math.min(innerWidth / 156, innerHeight / 180))) * D; }
+  function scene(t) {
+    c.fillStyle = INK; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 70; i++) { const near = i % 6 === 0; c.fillStyle = near ? '#fff0c466' : '#7c86f270'; const s = near ? S : S / 2, y = (rnd(i + 90) * H + (still ? 0 : t * (near ? 46 : 16) * D)) % H; c.fillRect(Math.round(rnd(i) * W), Math.round(y), s, s); }
+    const mid = Math.round(W / 2), top = Math.round((H - 132 * S) / 2), row = top + 66 * S, base = top + 118 * S, at = (i) => mid + Math.round((i - (N - 1) / 2) * 14.4) * S;
+    if (logo.complete && logo.naturalWidth) { const w = Math.min(W * .86, 150 * S); c.drawImage(logo, mid - w / 2, top + 24 * S - w * .154, w, w * 300 / 976); }
+    const step = Math.floor(t * 4) % 2, k = Math.min(N - 1, Math.floor(p * N)), f = p >= 1 ? 1 : p * N - k;
+    for (let i = 0; i < N; i++) {
+      const x = at(i); if (p * N >= i + 1 && dead[i] === undefined) dead[i] = t;
+      if (dead[i] === undefined) { const [a, b] = hues[i % 4]; px(bug[still ? 0 : (step + i) % 2], { a, b, k: INK }, x - 5.5 * S, row + (still ? 0 : (step + i) % 2 * S)); continue; }
+      const age = t - dead[i], hop = still ? 0 : Math.round(Math.max(0, Math.sin(Math.min(1, age / .3) * Math.PI)) * 7) * S;
+      px(coin, { y: '#f5c22e', w: '#fff0c4', o: '#a8630d' }, x - 3.5 * S, row + S - hop);
+      if (!still && age < .25) for (let q = 0; q < 8; q++) { const a = q * .785, d = (3 + age * 50) * S; c.fillStyle = q % 2 ? hues[i % 4][0] : '#fff0c4'; c.fillRect(Math.round(x + Math.cos(a) * d), Math.round(row + 4 * S + Math.sin(a) * d), S, S); }
+    }
+    // The ship slides under the next bug, then fires.
+    const from = k ? at(k - 1) : at(0), slide = Math.min(1, f / .45), sx = still ? mid : from + (at(k) - from) * slide * slide * (3 - 2 * slide), lift = full && !still ? ((t - full) * 5) ** 3 * 2 * S : 0;
+    px(ship, { w: '#fff0c4', c: '#5de6f0', r: '#cb2340', o: step ? '#ff8a3c' : '#f5c22e' }, Math.round(sx - 6.5 * S), Math.round(base - lift));
+    if (!still && f > .45 && f < 1) { const y = base + (row + 6 * S - base) * (f - .45) / .55; c.fillStyle = '#f5c22e'; c.fillRect(Math.round(sx - S / 2), Math.round(y), S, 5 * S); }
+  }
+  function end() { cv.remove(); root.classList.remove('boot'); clearTimeout(cap); }
+  function frame(ms) {
+    const t = ms / 1000, dt = Math.min(.05, t - (last || t)); last = t;
+    if (!out) {
+      // Between real milestones it creeps, so a slow connection never looks frozen.
+      p = p < goal ? Math.min(goal, p + dt * rate) : Math.min(goal + .12, .97, p + dt * .025); if (goal === 1 && p >= .9999) p = 1;
+      scene(t);
+      if (p === 1 && !full) full = t;
+      if (full && t - full > (still ? 0 : .4)) { if (still) return end(); out = t; cv.style.background = 'none'; cv.style.pointerEvents = 'none'; wants.forEach((e) => removeEventListener(e, hurry)); root.classList.remove('boot'); }
+    } else {
+      const k = (t - out) / .6, cell = (innerWidth < 700 ? 24 : 40) * D; if (k >= 1) return end();
+      for (let y = 0, i = 0; y < H; y += cell) for (let x = 0; x < W; x += cell, i++) if (k > Math.hypot(x / W - .5, y / H - .5) * .75 + rnd(i) * .42) c.clearRect(x, y, cell, cell);
+    }
+    requestAnimationFrame(frame);
+  }
+  try { size(); addEventListener('resize', () => { if (!out && cv.isConnected) size(); }); scene(0); requestAnimationFrame(frame); } catch { end(); }
+})();
+</script>
+<a class="skip" href="#title">Skip the intro</a>
+
+<header class="bar">
+  <a class="bar-logo" href="#top"><img src="/img/logo.svg" alt="KnowCode 4.0, back to top" width="122" height="37"></a>
+  <nav id="menu" aria-label="Main">
+    <a href="#tracks">Tracks</a><a href="#schedule">Schedule</a><a href="#scores">High scores</a><a href="#prizes">Prizes</a><a href="#play">Play</a><a href="#rules">Rules</a><a href="#venue">Venue</a><a href="#sponsors">Sponsors</a><a href="#faq">FAQ</a>
+  </nav>
+  <button class="icon" id="sound" type="button" aria-pressed="true" aria-label="Sound effects">
+    <svg viewBox="0 0 12 12" width="24" height="24" aria-hidden="true"><path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1z"/><path class="on" d="M8 4h1v4H8zM10 2h1v8h-1z"/><path class="off" d="M8 4h1v1h1V4h1v1h-1v2h1v1h-1V7H9v1H8V7h1V5H8z"/></svg>
+  </button>
+  <a class="btn small" data-register href="#">Register</a>
+  <button class="icon burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 12 12" width="24" height="24" aria-hidden="true"><path d="M1 2h10v2H1zM1 5h10v2H1zM1 8h10v2H1z"/></svg></button>
+</header>
+
+<main id="top">
+  <section class="stage" aria-label="Intro">
+    <div class="stick">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <div class="hero">
+        <h1>36 hours in the arcade</h1>
+        <p>KnowCode is back for season 4. Bring a team, pick your track and build something that works before the clock runs out.</p>
+        <div class="row">
+          <button class="btn" id="coin" type="button">Insert coin</button>
+          <a class="btn ghost" data-register href="#">Register</a>
+        </div>
+      </div>
+      <div class="title" id="title" tabindex="-1">
+        <img class="title-logo" src="/img/logo.svg" alt="KnowCode 4.0" width="976" height="300">
+        <h2>Retro Arcade</h2>
+        <dl class="facts">
+          <div><dt>When</dt><dd data-dates></dd></div>
+          <div><dt>Where</dt><dd data-venue></dd></div>
+          <div><dt>Prize pool</dt><dd data-prize></dd></div>
+        </dl>
+        <p class="clock" id="clock" hidden></p>
+        <div class="row">
+          <a class="btn" data-register href="#">Register</a>
+          <button class="btn ghost" id="reveal" type="button">Watch the reveal</button>
+        </div>
+        <p class="by"><img src="/img/s4ds.webp" alt="" width="56" height="56">Run by the Society for Data Science, KJSIT student chapter</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="choose" id="tracks">
+    <div class="wrap">
+      <h2>Choose your track</h2>
+      <p class="lead">New this season. Earlier KnowCodes had one theme for everyone. This time there are three tracks, and your team picks the one it wants to play.</p>
+      <ol class="screens" id="screens"></ol>
+    </div>
+  </section>
+
+  <section class="tracks" id="domains">
+    <div class="wrap tracks-grid">
+      <div class="tracks-head">
+        <h2>Seven domains. Combine at least two.</h2>
+        <p>Whatever track you choose, your project has to cross two domains. Pick a pair to see what they could make together.</p>
+      </div>
+      <div class="crt-side">
+        <div class="crt"><canvas id="scene" width="320" height="240" role="img" aria-label="Animated preview of the selected domains"></canvas></div>
+        <div class="combo" aria-live="polite">
+          <p class="combo-name" id="combo-name"></p>
+          <p class="combo-idea" id="combo-idea"></p>
+        </div>
+        <button class="btn dark" id="shuffle" type="button">Surprise me</button>
+      </div>
+      <ul class="track-list" id="track-list"></ul>
+    </div>
+  </section>
+
+  <section class="schedule" id="schedule">
+    <div class="level-stick">
+      <canvas id="level" aria-hidden="true"></canvas>
+      <div class="level-head"><h2>Schedule</h2><p id="sched-note"></p></div>
+      <ol id="stops"></ol>
+    </div>
+  </section>
+
+  <section class="scores" id="scores">
+    <div class="wrap">
+      <h2>High scores</h2>
+      <p class="lead">These three teams topped season 3 and shared ₹1,00,000. <span id="s4prize"></span></p>
+      <div class="scores-grid">
+        <table>
+          <thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Prize</th></tr></thead>
+          <tbody id="board"></tbody>
+        </table>
+        <figure class="photo"><img id="photo" src="/img/dc.webp" alt="" width="1200" height="675" loading="lazy"><figcaption id="photo-cap"></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="prizes" id="prizes">
+    <div class="wrap">
+      <div class="pot"><h2>Prize pool</h2><p class="total" id="total"></p></div>
+      <p class="lead" id="split-note"></p>
+      <p id="coin-key"></p>
+      <div class="vault"><canvas id="towers" aria-hidden="true"></canvas><ol id="purse"></ol></div>
+    </div>
+  </section>
+
+  <section class="seasons" id="seasons">
+    <div class="wrap">
+      <h2>Save files</h2>
+      <p class="lead">KnowCode is the flagship hackathon of S4DS at KJSIT, a student-led community for data science, AI and emerging tech. This is the story so far.</p>
+      <ol class="slots" id="slots"></ol>
+    </div>
+  </section>
+
+  <section class="play" id="play">
+    <div class="wrap play-grid">
+      <div class="play-copy">
+        <h2>Bug hunt</h2>
+        <p>Warm up before the event. Shoot the bugs before they reach production.</p>
+        <dl class="keys">
+          <div><dt>Move</dt><dd>Arrow keys, or drag</dd></div>
+          <div><dt>Fire</dt><dd>Space, or hold your finger down</dd></div>
+          <div><dt>Pause</dt><dd>P</dd></div>
+        </dl>
+        <p class="best">Your best: <span id="best">0</span></p>
+      </div>
+      <div class="crt tall">
+        <canvas id="game" width="240" height="300" tabindex="0" aria-label="Bug hunt, a shooting game. Arrow keys move, space fires."></canvas>
+        <button class="btn" id="start" type="button">Start game</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="rules" id="rules">
+    <div class="wrap">
+      <div class="card">
+        <h2>The Guild Code</h2>
+        <p class="card-sub">Directives // KC4.HK.THON</p>
+        <ol>
+          <li><h3>Sector confinement</h3><p>Stay within the college premises during the hackathon. If you have a critical need to leave, you must get permission from a volunteer first.</p></li>
+          <li><h3>Supreme authority</h3><p>The judging panel’s decisions are final and binding. Respect the outcome.</p></li>
+          <li><h3>Conduct protocol</h3><p>Misbehaviour towards team members, volunteers, judges or evaluators will not be tolerated. Keep it collaborative.</p></li>
+          <li><h3>Equipment loadout</h3><p>Bring your own laptop, charger and any other device your project needs. None will be provided.</p></li>
+          <li><h3>Multi-domain integration</h3><p>Projects must span at least two of the seven domains, to show a range of skills working together.</p></li>
+          <li><h3>Practical utility</h3><p>Design for real life. Take on a practical issue and offer a tangible solution.</p></li>
+          <li><h3>Open research access</h3><p>Research matters more than rote memorisation. Using the internet is encouraged.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="enter" id="enter">
+    <div class="wrap">
+      <h2>How to enter</h2>
+      <ol class="steps">
+        <li><h3>Form a party</h3><p>Teams have 2 to 4 players. Any student can join, from any college.</p></li>
+        <li><h3>Register on Devfolio</h3><p id="step-reg"></p></li>
+        <li><h3>Submit your abstract</h3><p id="step-abs"></p></li>
+        <li><h3>Join the WhatsApp group</h3><p id="step-wa"></p></li>
+      </ol>
+      <a class="btn dark" data-register href="#">Register</a>
+    </div>
+  </section>
+
+  <section class="venue" id="venue">
+    <div class="wrap">
+      <h2>Find the arcade</h2>
+      <p class="lead">Where are you coming from? Pick a starting point and follow the trail to campus.</p>
+      <div class="venue-grid">
+        <figure class="map"><div class="map-in"><canvas id="map" width="320" height="220" role="img" aria-label="Pixel map of the ways to reach the KJSIT campus. The same directions are in the list."></canvas><div id="map-labels" aria-hidden="true"><span class="goal">KJSIT</span></div></div><figcaption>Not to scale. Use Google Maps for the real route.</figcaption></figure>
+        <div>
+          <ul id="routes"></ul>
+          <p class="way" id="way" aria-live="polite"></p>
+          <a class="btn dark" id="directions" href="#" target="_blank" rel="noopener">Open in Google Maps</a>
+        </div>
+      </div>
+      <div class="place"><address><b>K J Somaiya Institute of Technology</b><span id="address"></span></address><button class="btn" id="copy" type="button">Copy address</button></div>
+    </div>
+  </section>
+
+  <section class="sponsors" id="sponsors">
+    <div class="wrap">
+      <h2>Past sponsors</h2>
+      <p class="lead">They powered up the first three seasons.</p>
+      <ul class="logos">
+        <li class="big"><img src="/img/devfolio.png" alt="Devfolio" width="616" height="128" loading="lazy"><p>Season 3 title sponsor, also season 1</p></li>
+        <li class="big"><img class="eth" src="/img/ethindia.webp" alt="ETHIndia" width="360" height="203" loading="lazy"><p>Season 3 associate sponsor, also season 2</p></li>
+        <li><img class="mono" src="/img/polygon.png" alt="Polygon" width="300" height="66" loading="lazy"><p>Seasons 1 and 2</p></li>
+        <li><img class="mono" src="/img/replit.png" alt="Replit" width="300" height="80" loading="lazy"><p>Season 1</p></li>
+        <li><b>Aptos</b><p>Season 2</p></li>
+      </ul>
+      <div class="pitch"><div><h3>Player 2 wanted</h3><p>Put your name on the season 4 cabinet and meet the students building on it.</p></div><a class="btn" data-email href="#">Sponsor KnowCode</a></div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="wrap faq-grid">
+      <div><h2>Need a hint?</h2><p id="faq-note"></p><p>Still stuck? <a data-email href="#">Email the team</a>.</p></div>
+      <div id="faqs"></div>
+    </div>
+  </section>
+
+  <section class="continue" id="continue">
+    <h2>Continue?</h2>
+    <p class="count" id="count" aria-hidden="true">9</p>
+    <a class="btn" data-register href="#">Register</a>
+  </section>
+</main>
+
+<footer>
+  <p>KnowCode 4.0 by S4DS, KJSIT</p>
+  <p><a data-email data-show href="#"></a><a data-ig href="#">Instagram</a><a data-web href="#">S4DS website</a><a data-wa href="#" hidden>WhatsApp group</a></p>
+</footer>
+
+<dialog id="film" aria-label="KnowCode 4.0 reveal video"><video controls playsinline preload="none" src="/reveal.mp4"></video><form method="dialog"><button class="btn">Close</button></form></dialog>
+<noscript><style>.title{opacity:1!important;position:static!important}</style></noscript>
+</body>
+</html>

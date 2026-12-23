@@ -1,0 +1,33 @@
+export const tracks = [
+  { id: 'cloud', name: 'Cloud native',   text: 'Serverless, containers and systems that survive a crowd.' },
+  { id: 'ai',    name: 'AI & ML',        text: 'Models that predict and agents that act.' },
+  { id: 'data',  name: 'Data science',   text: 'Turn a messy dataset into a decision someone can make.' },
+  { id: 'chain', name: 'Blockchain',     text: 'Smart contracts and records nobody can quietly edit.' },
+  { id: 'xr',    name: 'AR / VR',        text: 'Put the interface in the room instead of on a screen.' },
+  { id: 'web',   name: 'Web dev',        text: 'Products people can open with nothing but a link.' },
+  { id: 'sec',   name: 'Cyber security', text: 'Find the hole before somebody else does.' },
+];
+// One starter idea for every possible pair.
+export const ideas = {
+  'cloud+ai': 'An autoscaler that learns a college portal’s traffic and warms up before results day.',
+  'cloud+data': 'A pipeline that turns live local-train delays into a “leave now” alert.',
+  'cloud+chain': 'Pay-per-run cloud functions, with every run billed by a smart contract.',
+  'cloud+xr': 'Heavy 3D scenes rendered in the cloud and streamed to a budget phone.',
+  'cloud+web': 'One link that spins up a full coding lab for a whole class.',
+  'cloud+sec': 'A bot that scans your cloud setup and opens the fix as a pull request.',
+  'ai+data': 'Ask a spreadsheet a question in Marathi, get back a chart and its source rows.',
+  'ai+chain': 'A tamper-proof log of which model made which decision, and on what data.',
+  'ai+xr': 'Point your phone at a circuit and see which wire is wrong.',
+  'ai+web': 'A site that rewrites government forms in plain language as you fill them.',
+  'ai+sec': 'A UPI scam detector that explains why a message looks wrong.',
+  'data+chain': 'Trace a crate of mangoes from farm to stall, with prices at each step.',
+  'data+xr': 'Walk through your city’s air-quality data at street level.',
+  'data+web': 'A live map of potholes, ranked by how many people ride over them.',
+  'data+sec': 'Spot a hijacked account from the rhythm of its logins.',
+  'chain+xr': 'Collect event passes hidden around campus and prove you were there.',
+  'chain+web': 'Split hostel expenses with a contract that settles itself each month.',
+  'chain+sec': 'Paste a smart contract, watch it get attacked, fix it, try again.',
+  'xr+web': 'A campus tour that runs in the browser, with no app and no headset.',
+  'xr+sec': 'An escape room where every lock is a real security bug.',
+  'web+sec': 'A practice bank site that gets safer as you patch it.',
+};
