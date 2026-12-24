@@ -25,10 +25,10 @@ export function initLevel(section, schedule, startsAt) {
   let W, H, S, gap, px, hits = -1, pops = items.map(() => -9), last = 0, shown = 0;
   const N = schedule.length, tail = .62;
   function size() {
-    S = innerWidth < 700 ? (innerHeight < 700 ? 2 : 3) : Math.max(3, Math.round(innerHeight / 210));
+    S = innerHeight < 480 ? 2 : innerWidth < 700 ? (innerHeight < 700 ? 2 : 3) : Math.max(3, Math.round(innerHeight / 210));
     W = Math.ceil(innerWidth / S); H = Math.ceil(section.querySelector('.level-stick').clientHeight / S); cv.width = W; cv.height = H;
-    gap = Math.round(Math.max(118, W * .56)); px = Math.round(W * (innerWidth < 700 ? .42 : .34));
-    section.style.height = `${Math.round((N - 1 + .5 + tail) * gap * S * .95 + innerHeight)}px`;
+    gap = Math.round(Math.max(118, W * .56)); px = Math.round(W * (innerHeight < 480 ? .6 : innerWidth < 700 ? .42 : .34));
+    section.style.height = `${Math.round((N - 1 + .5 + tail) * gap * S * .95 + section.querySelector('.level-stick').offsetHeight)}px`;
   }
   size(); let lw = innerWidth; addEventListener('resize', () => { if (innerWidth !== lw || innerWidth > 900) { lw = innerWidth; size(); } });
 

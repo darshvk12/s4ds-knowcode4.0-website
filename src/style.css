@@ -12,6 +12,7 @@ a{color:inherit;text-underline-offset:.2em}
 img{display:block;max-width:100%;height:auto}
 canvas{display:block;image-rendering:pixelated}
 ul,ol{list-style:none;padding:0}
+a,button,summary,canvas{-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:4px solid var(--gold);outline-offset:4px}
 ::selection{background:var(--gold);color:var(--ink)}
@@ -42,7 +43,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* Intro */
 .stage{height:340vh;position:relative}
-.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--night) url(/img/cabinet.webp) calc(50% + 24vw) 50%/auto 100% no-repeat}
+:root{--toolbar:calc(100lvh - 100svh)} /* what a phone's address bar covers until it hides */
+.stick{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--night) url(/img/cabinet.webp) calc(50% + 24vw) 50%/auto 100% no-repeat}
 .stick.live{background-image:none}
 #gl{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto}
 .hero{position:absolute;left:var(--pad);top:50%;transform:translateY(-50%);width:min(680px,48vw)}
@@ -93,7 +95,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* Schedule */
 .schedule{position:relative;background:var(--sky)}
-.level-stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.level-stick{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden}
 #level{position:absolute;inset:0;width:100%;height:100%}
 .level-head{position:absolute;left:var(--pad);top:clamp(84px,12vh,120px);max-width:min(500px,calc(100vw - 2*var(--pad)));background:var(--ink);padding:18px 22px 20px;z-index:1}
 .level-head h2{font-size:clamp(2.4rem,4.4vw,3.8rem)}
@@ -186,7 +188,7 @@ td button{font:inherit;padding:24px 14px;width:100%;text-align:left}
 .continue{background:#000;text-align:center;padding:clamp(90px,14vh,150px) 20px;display:flex;flex-direction:column;align-items:center}
 .count{font:400 clamp(9rem,24vw,17rem)/.85 var(--px);color:var(--crimson);margin:18px 0 34px}
 footer{background:#000;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 40px;padding:26px var(--pad) 34px;font-size:1rem}
-footer a{margin-left:26px;display:inline-block;padding-block:6px}
+footer a{margin-left:26px;display:inline-block;padding-block:9px}
 footer a:first-child{margin-left:0}
 footer a[hidden]{display:none}
 
@@ -197,18 +199,27 @@ dialog video{width:100%;display:block;margin-bottom:16px;background:#000}
 @media (max-width:1240px){
  .burger{display:grid}
  .bar nav{display:none;position:absolute;top:100%;left:0;right:0;margin:0;background:var(--night);flex-direction:column;padding:8px var(--pad) 24px}
- .bar nav.open{display:flex}
+ .bar nav.open{display:flex;max-height:calc(100svh - 58px);overflow-y:auto;overscroll-behavior:contain}
  .bar nav a{font-size:2.2rem;padding:11px 0}
 }
-@media (max-width:900px){
+@media (max-width:900px){.bar{gap:4px;padding-block:8px}}
+/* Taller than wide: cabinet above, text below. Same query as `portrait` in util.js. */
+@media (max-aspect-ratio:1/1){
  .stick{background-position:50% 0;background-size:auto 76%}
- .bar{gap:4px;padding-block:8px}
- .hero{top:auto;bottom:0;left:0;right:0;width:auto;transform:none;padding:90px var(--pad) max(26px,env(safe-area-inset-bottom));background:linear-gradient(#07060f00,#07060fe8 38%)}
- .hero h1{font-size:clamp(3.4rem,16vw,6rem);margin-bottom:14px}
- .hero p{font-size:1.05rem;margin-bottom:20px}
+ .hero{top:auto;bottom:0;left:0;right:0;width:auto;transform:none;padding:36px var(--pad) calc(var(--toolbar,0px) + max(24px,env(safe-area-inset-bottom)));background:linear-gradient(#07060f00,#07060fd9 60px)}
+ .hero h1{font-size:clamp(3.1rem,min(14.5vw,8.5svh),7rem);margin-bottom:12px}
+ .hero p{font-size:clamp(1rem,2.4vw,1.3rem);line-height:1.45;margin-bottom:18px}
+}
+/* Phones */
+@media (max-width:640px){
+ .title .btn{font-size:1.35rem;padding:11px 16px 12px}.title .row{gap:12px}
  .tracks-grid,.scores-grid,.play-grid{grid-template-columns:minmax(0,1fr)}
- .crt-side{grid-column:1;grid-row:auto;position:static}
- .combo{min-height:7.4em}
+ /* The TV stays in view while you pick, as it does on a wide screen. */
+ .crt-side{grid-column:1;grid-row:auto;top:58px;z-index:2;background:var(--gold);margin-inline:calc(var(--pad)*-1);padding:14px var(--pad) 16px;display:grid;grid-template-columns:44% 1fr;gap:12px 16px;align-items:start}
+ .crt-side .crt{border-width:9px;border-radius:18px;box-shadow:inset 0 0 0 3px #000,0 6px 0 #120d1c}
+ .crt-side .combo{margin:0;min-height:0;grid-row:1/3;grid-column:2}
+ .combo-name{font-size:1.6rem}.combo-idea{font-size:1rem;line-height:1.35}
+ .crt-side .btn{font-size:1.3rem;padding:9px 8px 10px;margin-top:4px}
  .tall{margin-inline:auto}
  .screens{grid-template-columns:1fr;gap:44px;max-width:460px}
  .card ol{columns:1}
@@ -223,8 +234,33 @@ dialog video{width:100%;display:block;margin-bottom:16px;background:#000}
  td:first-child,th:first-child{padding-left:8px}td:last-child,th:last-child{padding-right:8px}th{padding-inline:8px}
  footer a{margin:0 22px 0 0}
 }
-@media (max-height:700px){.level-head{top:70px;padding:12px 16px}.level-head h2{font-size:2.1rem}}
+/* Tablets and phones held sideways keep the desktop columns, just tighter */
+@media (min-width:641px) and (max-width:900px){
+ .screens{gap:20px}.screens .crt{border-width:10px;border-radius:18px;margin-bottom:22px}
+ .tracks-grid,.scores-grid,.play-grid{column-gap:28px}
+ .tracks-head p,.combo-idea{font-size:1.05rem}
+ td{font-size:1.5rem}th{font-size:1.15rem}td button{padding:16px 8px}
+ td:first-child,th:first-child{padding-left:8px}td:last-child,th:last-child{padding-right:8px}th{padding-inline:8px}
+ .photo{padding:10px;box-shadow:8px 8px 0 var(--deep)}
+ .tall{width:min(400px,calc(84svh*.8),46vw)}
+ .card{padding:34px}.card ol{column-gap:28px}.card li{grid-template-columns:46px 1fr}.card h3{font-size:1.6rem}
+ .steps{gap:20px}.steps h3{font-size:1.5rem}
+ .slots time{font-size:1.35rem}.slots li{gap:8px 22px}
+}
+/* Phones held sideways */
+@media (max-height:480px) and (min-aspect-ratio:1/1){
+ .hero h1{font-size:min(9.2vw,19svh);margin-bottom:14px}.hero p{font-size:1rem;line-height:1.4;margin-bottom:16px}.hero{top:calc(50svh + 22px)}
+ .title{padding-top:58px;gap:8px}.title-logo{width:74vh}
+ .title h2{font-size:2rem}.facts{gap:4px 30px}.facts dt{font-size:.85rem;line-height:1.1}.facts dd{font-size:1.25rem}.clock{font-size:1.5rem}.title .btn{font-size:1.2rem;padding:9px 16px 10px}.by{display:none}
+ .level-head p{display:none}
+ #stops li{width:250px;padding:9px 14px 11px}#stops h3{font-size:1.6rem}#stops p,#stops time{font-size:.92rem}
+ .bar nav.open{flex-flow:row wrap}.bar nav.open a{width:33%;font-size:1.7rem}
+ .crt-side{top:66px}.crt-side .crt{width:min(100%,58svh)}.combo{margin:14px 0 10px;min-height:0}
+}
+@media (max-height:800px){.level-head{top:70px;padding:12px 16px}.level-head h2{font-size:2.1rem}}
 @media (max-width:380px){.level-head p{font-size:.92rem}.btn{padding-inline:18px;font-size:1.45rem}.bar .btn.small{padding-inline:12px}}
+@media (max-height:800px) and (min-width:901px){.level-head{top:82px;padding:10px 16px}}
+@media (max-width:350px){.level-head{top:64px;padding:8px 14px 10px}.level-head h2{font-size:1.8rem}.hero .btn{font-size:1.3rem;padding-inline:14px}.hero .row{gap:10px;flex-wrap:nowrap}.hero p{font-size:.95rem}}
 
 @media (prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
@@ -234,7 +270,7 @@ dialog video{width:100%;display:block;margin-bottom:16px;background:#000}
  #stops{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
  #stops li{position:static;width:auto;transform:none!important}
 }
-@media (max-width:900px) and (max-height:700px){
+@media (max-width:900px) and (max-height:700px) and (max-aspect-ratio:1/1){
  .title{gap:9px;padding-top:64px}.title-logo{width:min(80vw,46vh)}
  .title h2{font-size:2.1rem}.facts{gap:4px 26px}.facts dt{font-size:.9rem;line-height:1.2}.facts dd{font-size:1.3rem}.clock{font-size:1.7rem}
  .title .row{gap:12px;flex-wrap:nowrap}.title .btn{font-size:1.2rem;padding:10px 14px 11px}.by{display:none}

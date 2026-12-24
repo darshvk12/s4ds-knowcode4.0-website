@@ -1,5 +1,8 @@
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+/** Taller than wide: the intro stacks the cabinet over the text instead of beside it. Matches the same query in style.css. */
+export const portrait = matchMedia('(max-aspect-ratio: 1/1)');
+export const touch = matchMedia('(hover: none)').matches;
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Runs fn(seconds, dt) every frame, only while el is on screen and the tab is visible. */
 export function loop(el, fn) {
@@ -16,4 +19,5 @@ export function bitmap(rows, colors) {
   return c;
 }
 /** Progress 0..1 through a tall section that holds a sticky child. */
-export function progress(section) { const r = section.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); }
+export const travelOf = (section) => section.offsetHeight - section.querySelector('.stick, .level-stick').offsetHeight;
+export function progress(section) { return clamp(-section.getBoundingClientRect().top / travelOf(section)); }

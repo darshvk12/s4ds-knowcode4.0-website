@@ -1,7 +1,7 @@
 import '@fontsource/jersey-25'; import '@fontsource/jersey-10'; import '@fontsource-variable/familjen-grotesk'; import './style.css'; import './sections.css'; import './motion.css';
 import { config } from './config.js'; import { tracks, ideas } from './tracks.js'; import { drawPair, scenes } from './scenes.js';
 import { initLevel } from './level.js'; import { initShooter } from './shooter.js'; import { play, setSound, soundOn } from './sfx.js';
-import { bitmap, loop, progress, reduced, smooth } from './util.js'; import { initPrizes } from './prizes.js'; import { initVenue } from './venue.js'; import { seasons, faqs, icons, routes } from './content.js'; import { initMotion, swap } from './motion.js';
+import { bitmap, loop, progress, reduced, smooth, travelOf } from './util.js'; import { initPrizes } from './prizes.js'; import { initVenue } from './venue.js'; import { seasons, faqs, icons, routes } from './content.js'; import { initMotion, swap } from './motion.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ext = (a, url) => { a.href = url; a.target = '_blank'; a.rel = 'noopener'; };
 
@@ -31,7 +31,7 @@ addEventListener('scroll', intro, { passive: true }); addEventListener('resize',
 // The boot screen in index.html waits for the script, the fonts and the 3D cabinet.
 const boot = window.boot || (() => {}); boot(.35); Promise.allSettled(['1em "Jersey 25"', '1em "Familjen Grotesk Variable"'].map((f) => document.fonts.load(f))).then(() => boot(.55));
 import('./cabinet.js').then((m) => { boot(.8); return m.initCabinet(stage, () => progress(stage)); }).then((c) => { cab = c; }).catch((e) => console.warn('3D intro unavailable, showing the still instead.', e)).finally(() => boot(1));
-const endY = () => stage.offsetTop + (stage.offsetHeight - innerHeight) * .95;
+const endY = () => stage.offsetTop + travelOf(stage) * .95;
 function travel(y, ms) { return new Promise((res) => { const y0 = scrollY, t0 = performance.now(); let stop = false; const halt = () => { stop = true; }; const ev = ['wheel', 'touchstart', 'keydown']; ev.forEach((n) => addEventListener(n, halt, { once: true, passive: true })); (function f(now) { const k = Math.min(1, Math.max(0, (now - t0) / ms)); scrollTo({ top: y0 + (y - y0) * k, behavior: 'instant' }); if (k < 1 && !stop) requestAnimationFrame(f); else { ev.forEach((n) => removeEventListener(n, halt)); res(!stop); } })(t0); }); }
 $('#coin').onclick = async (e) => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true; if (cab && !reduced) await cab.insert(); play('coin'); if (reduced) scrollTo(0, endY()); else await travel(endY(), 2600); title.focus({ preventScroll: true }); b.disabled = false; };
 $('.skip').onclick = (e) => { e.preventDefault(); scrollTo({ top: endY(), behavior: 'instant' }); title.focus({ preventScroll: true }); };

@@ -65,6 +65,17 @@
  .motion .screens .crt:hover{translate:0 -6px;box-shadow:inset 0 0 0 3px #000,0 16px 0 #120d1c}
  .motion .photo:hover{translate:-4px -4px;box-shadow:16px 16px 0 var(--deep)}
 }
+/* Touch screens have no hover, so the same lift answers a press, and nothing stays stuck after a tap. */
+@media (hover:none){
+ .motion .slots li:active{translate:12px 0}
+ .motion .logos li:active{translate:0 -6px;box-shadow:0 6px 0 var(--sky)}
+ .motion .screens .crt:active{translate:0 -6px;box-shadow:inset 0 0 0 3px #000,0 16px 0 #120d1c}
+ .motion .photo:active{translate:-4px -4px;box-shadow:16px 16px 0 var(--deep)}
+ .btn:hover:not(:active){transform:none;box-shadow:0 6px 0 var(--e)}
+ .btn.small:hover:not(:active){box-shadow:0 4px 0 var(--e)}
+ .track-list button:hover:not([aria-pressed=true]),#routes button:hover:not([aria-pressed=true]),tbody tr:hover:not(.on){background:none}
+ .keys div:last-child{display:none}
+}
 .motion dialog[open]{animation:rise .4s var(--out)}
 .motion dialog[open]::backdrop{animation:fade .3s}
 

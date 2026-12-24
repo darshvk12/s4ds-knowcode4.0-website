@@ -37,5 +37,10 @@
 .place{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between;margin-top:44px;border-top:6px solid var(--ink);padding-top:24px}
 .place address{font-style:normal;font-size:1.2rem;max-width:34em}
 .place address b{display:block;font:400 2rem/1 var(--px);margin-bottom:6px}
-@media (max-width:900px){.venue-grid{grid-template-columns:minmax(0,1fr)}.map{box-shadow:6px 6px 0 #2f9e5a;padding:6px}.way{min-height:0}}
+@media (max-width:900px){.map{position:sticky;top:66px;z-index:2;box-shadow:6px 6px 0 #2f9e5a;padding:6px}#map-labels span{font-size:.85rem}#routes b{font-size:1.6rem}}
+/* On phones and tablets the map stays in view while you pick a route. */
+@media (max-width:640px){.venue-grid{grid-template-columns:minmax(0,1fr)}.way{min-height:0}.map figcaption{padding-top:6px;font-size:.92rem}}
 @media (max-width:480px){#map-labels span{font-size:.8rem;padding:2px 4px 3px}}
+@media (max-height:480px){#purse .sum{font-size:1.7rem}#purse h3{font-size:1.1rem}#purse{padding-top:12px}}
+/* Easier to tap, without moving the text around them */
+@media (hover:none){#faq p a{padding-block:11px}}

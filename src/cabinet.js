@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { clamp, smooth, loop } from './util.js';
+import { clamp, smooth, loop, portrait, touch } from './util.js';
 import { bugs, ship } from './shooter.js';
 import { scenes } from './scenes.js';
 
@@ -39,7 +39,7 @@ export async function initCabinet(stage, onProgress) {
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' });
   const logo = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = '/img/logo.svg'; });
   await Promise.all([document.fonts.load('40px "Jersey 25"'), document.fonts.load('20px "Jersey 10"')]);
-  const small = innerWidth < 900;
+  const small = Math.min(innerWidth, innerHeight) < 700, hero = stage.querySelector('.hero'), bar = document.querySelector('.bar');
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#05040c'); scene.fog = new THREE.Fog('#05040c', 5, 11);
   const cam = new THREE.PerspectiveCamera(32, 1, .05, 30);
@@ -47,11 +47,12 @@ export async function initCabinet(stage, onProgress) {
   // live picture on the tube
   const sc = canvas(320, 240, () => {}), s = sc.getContext('2d'), screenTex = tex(sc); let credit = false;
   const dots = Array.from({ length: 60 }, () => [rand() * 320, rand() * 240, 6 + rand() * 26]);
+  let fit = 1; // on a tall screen the picture shrinks as the camera closes in, so none of it is cropped
   function attract(t, p) {
     s.imageSmoothingEnabled = false; s.fillStyle = '#07060f'; s.fillRect(0, 0, 320, 240); dots.forEach((d) => { s.fillStyle = d[2] > 20 ? '#fff0c4' : '#5a4a8a'; s.fillRect(d[0] | 0, (d[1] + t * d[2]) % 240 | 0, 1, 1); });
-    const a = 1 - smooth(.55, .72, p); if (a <= 0) return; s.globalAlpha = a; s.imageSmoothingEnabled = true; if (logo) s.drawImage(logo, 30, 34, 260, 80); s.imageSmoothingEnabled = false;
+    const a = 1 - smooth(.55, .72, p); if (a <= 0) return; s.save(); s.translate(160, 120); s.scale(fit, fit); s.translate(-160, -120); s.globalAlpha = a; s.imageSmoothingEnabled = true; if (logo) s.drawImage(logo, 30, 34, 260, 80); s.imageSmoothingEnabled = false;
     for (let r = 0; r < 2; r++) for (let q = 0; q < 8; q++) s.drawImage(bugs[r * 2 + (q & 1)][Math.floor(t * 2) & 1], Math.round(56 + q * 27 + Math.sin(t) * 14), 126 + r * 18, 16, 13);
-    s.drawImage(ship, Math.round(150 + Math.sin(t * .9) * 90), 206, 20, 20); s.font = '26px "Jersey 25"'; s.textAlign = 'center'; s.fillStyle = '#f5c22e'; if (credit || Math.floor(t * 1.6) % 2) s.fillText(credit ? 'Credit 1. Get ready!' : 'Insert coin', 160, 192); s.globalAlpha = 1;
+    s.drawImage(ship, Math.round(150 + Math.sin(t * .9) * 90), 206, 20, 20); s.font = '26px "Jersey 25"'; s.textAlign = 'center'; s.fillStyle = '#f5c22e'; if (credit || Math.floor(t * 1.6) % 2) s.fillText(credit ? 'Credit 1. Get ready!' : 'Insert coin', 160, 192); s.restore();
   }
   const crtMat = (map, gain = .95) => new THREE.ShaderMaterial({
     uniforms: { map: { value: map }, t: { value: 0 }, on: { value: 1 }, gain: { value: gain }, flat_: { value: 0 } },
@@ -97,7 +98,7 @@ export async function initCabinet(stage, onProgress) {
   }
   const main = build(mainScreen); scene.add(main);
   // the rest of the row, each running a different track scene
-  const extras = [['web', 1.2, -.35], ['chain', 2.4, -.7], small ? ['sec', -1.2, -.35] : ['xr', 3.6, -1.1]].map(([id, x, z], i) => { const c = canvas(160, 120, () => {}), T = tex(c, true), m = crtMat(T, .55), g = build(m); g.position.set(x, 0, z); g.rotation.y = -.05 * Math.sign(x); scene.add(g); return { id, x: c.getContext('2d'), T, m, i }; });
+  const extras = [['web', 1.2, -.35], ['chain', 2.4, -.7], ['sec', -1.2, -.35], ['xr', 3.6, -1.1]].map(([id, x, z], i) => { const c = canvas(160, 120, () => {}), T = tex(c, true), m = crtMat(T, .55), g = build(m); g.position.set(x, 0, z); g.rotation.y = -.05 * Math.sign(x); scene.add(g); return { id, x: c.getContext('2d'), T, m, i, g }; });
 
   const floorT = tex(carpet()); floorT.wrapS = floorT.wrapT = THREE.RepeatWrapping; floorT.repeat.set(6, 6);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), std({ map: floorT, roughness: .75 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
@@ -111,11 +112,17 @@ export async function initCabinet(stage, onProgress) {
   const coin = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .011, 32), std({ color: '#ffd23e', emissive: '#c98a10', emissiveIntensity: .55, metalness: .8, roughness: .25 })); coin.visible = false; scene.add(coin); let coinT = -1, coin0 = 0, coinDone;
 
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 2 })); composer.addPass(new RenderPass(scene, cam)); const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .45, .5, .92); composer.addPass(bloom); composer.addPass(new OutputPass());
-  let aspect = 1, quality = 1, slow = 0, count = 0, before = 0, settled = false; const from = new THREE.Vector3(), look = new THREE.Vector3(), to = new THREE.Vector3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), tmp = new THREE.Object3D(), m4 = new THREE.Matrix4();
+  let aspect = 1, quality = 1, slow = 0, count = 0, before = 0, settled = false; const from = new THREE.Vector3(), look = new THREE.Vector3(), to = new THREE.Vector3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), tmp = new THREE.Object3D(), m4 = new THREE.Matrix4();
   const aim = (q, eye, at) => q.setFromRotationMatrix(m4.lookAt(eye, at, THREE.Object3D.DEFAULT_UP));
   function size() {
-    const w = stick.clientWidth, h = stick.clientHeight; aspect = w / h; cam.aspect = aspect; cam.updateProjectionMatrix(); const d = Math.min(devicePixelRatio, small ? 1.5 : 1.75) * quality; renderer.setPixelRatio(d); renderer.setSize(w, h, false); composer.setPixelRatio(d); composer.setSize(w, h); bloom.setSize(w * d / 2, h * d / 2);
-    if (w < 900) { const far = Math.max(4.7, 1.42 / (2 * Math.tan(16 * Math.PI / 180) * aspect)); from.set(.35, 1.25, far); look.set(0, .98, 0); } else { from.set(-1.25, 1.42, 4.35); look.set(-.7, 1.16, 0); }
+    const w = stick.clientWidth, h = stick.clientHeight; aspect = w / h; cam.aspect = aspect; cam.updateProjectionMatrix(); const d = Math.min(devicePixelRatio, small ? 1.6 : 1.75) * quality; renderer.setPixelRatio(d); renderer.setSize(w, h, false); composer.setPixelRatio(d); composer.setSize(w, h); bloom.setSize(w * d / 2, h * d / 2);
+    let far = 4.65;
+    if (portrait.matches) {
+      // Frame the cabinet from marquee to coin slot in the space between the header and the headline.
+      const head = bar.offsetHeight + 4, text = hero.offsetTop + hero.firstElementChild.offsetTop - 16, view = Math.max(1.76 * h / Math.max(120, text - head), 1.5 / aspect), y = 2.14 - view * (.5 - head / h);
+      far = view / (2 * Math.tan(16 * Math.PI / 180)) + .34; from.set(-.3, y + .22, far); look.set(.1, y, 0);
+    } else { from.set(-1.25, 1.42, 4.35); look.set(-.7, 1.16, 0); }
+    scene.fog.near = far + .35; scene.fog.far = far + 6.35; extras[2].g.visible = portrait.matches; extras[3].g.visible = !portrait.matches;
     const f = Math.min(.495, .66 / aspect) * .94 / (2 * Math.tan(16 * Math.PI / 180)); to.copy(mid).addScaledVector(nor, f + .006); aim(q1, to, mid);
   }
   size(); new ResizeObserver(size).observe(stick);
@@ -123,13 +130,16 @@ export async function initCabinet(stage, onProgress) {
   let frame = 0;
   loop(stick, (t, dt) => {
     const p = onProgress(), k = smooth(0, .74, p); frame++;
+    if (touch) { mouse.x = Math.sin(t * .55) * .7; mouse.y = Math.sin(t * .37) * .5; } // no pointer to follow, so drift
     mouse.sx += (mouse.x - mouse.sx) * Math.min(1, dt * 5); mouse.sy += (mouse.y - mouse.sy) * Math.min(1, dt * 5);
     tmp.position.copy(from); tmp.position.x += mouse.sx * .22; tmp.position.y -= mouse.sy * .1; aim(q0, tmp.position, look);
     // Interpolate distance geometrically so the push-in feels constant instead of rushing at the end.
-    cam.position.lerpVectors(tmp.position, to, 1 - Math.pow(1 - k, 1.55)); cam.quaternion.slerpQuaternions(q0, q1, smooth(0, .8, k)); if (k >= 1) { cam.position.copy(to); cam.quaternion.copy(q1); }
-    attract(t, p); screenTex.needsUpdate = true; mainScreen.uniforms.t.value = t; mainScreen.uniforms.flat_.value = smooth(.6, .76, p); bloom.strength = .45 - .33 * k; glow.intensity = .9 + Math.sin(t * 7) * .06;
+    cam.position.lerpVectors(tmp.position, to, 1 - Math.pow(1 - k, 1.55)); cam.quaternion.slerpQuaternions(q0, q1, smooth(0, .8, k));
+    if (portrait.matches) { aim(q2, cam.position, mid); cam.quaternion.slerpQuaternions(q0, q2, smooth(0, .5, k)); } // a narrow view has to stay centred on the tube
+    if (k >= 1) { cam.position.copy(to); cam.quaternion.copy(q1); }
+    fit = Math.min(1, 2 * cam.position.distanceTo(mid) * Math.tan(16 * Math.PI / 180) * aspect / .66 * 320 * .92 / 264); attract(t, p); screenTex.needsUpdate = true; mainScreen.uniforms.t.value = t; mainScreen.uniforms.flat_.value = smooth(.6, .76, p); bloom.strength = .45 - (portrait.matches ? .45 * smooth(0, .6, k) : .33 * k); glow.intensity = .9 + Math.sin(t * 7) * .06;
     main.userData.sticks.forEach((j) => { j.rotation.z = -mouse.sx * .35; j.rotation.x = mouse.sy * .3; });
-    if (k < .7) { const e = extras[frame % extras.length]; scenes[e.id](e.x, t); e.T.needsUpdate = true; }
+    if (k < .7) { const on = extras.filter((q) => q.g.visible), e = on[frame % on.length]; scenes[e.id](e.x, t); e.T.needsUpdate = true; }
     if (coinT >= 0) { coinT = (performance.now() - coin0) / 850; const c = clamp(coinT), e = 1 - (1 - c) ** 3; coin.visible = true; coin.position.set(-.55 + e * .508, .25 + e * .21 + Math.sin(c * Math.PI) * .42, 1.3 - e * .94); coin.rotation.set(Math.PI / 2 * 0, 0, Math.PI / 2); coin.rotation.x = c * 14 * (1 - c); coin.rotation.y = (1 - e) * 5; if (coinT >= 1) { coin.visible = false; coinT = -1; credit = true; coinDone?.(); } }
     if (k >= 1) renderer.render(scene, cam); else {
       composer.render(dt);

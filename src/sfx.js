@@ -4,6 +4,8 @@ const seq = {
   bump: [[180, .05], [620, .06], [930, .1]], shot: [[900, .03], [500, .04]], hit: [[220, .04], [110, .08]],
   die: [[400, .1], [280, .1], [180, .1], [90, .25]], start: [[392, .08], [523, .08], [659, .08], [784, .2]],
 };
+// Phones only allow sound that is switched on inside a tap, and the coin lands after one.
+['pointerup', 'touchend', 'keydown'].forEach((e) => addEventListener(e, () => { if (!on || !navigator.userActivation?.hasBeenActive) return; ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume(); }, { passive: true }));
 export const soundOn = () => on;
 export function setSound(v) { on = v; localStorage.setItem('kc4-sound', v ? 'on' : 'off'); }
 export function play(name) {
