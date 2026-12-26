@@ -7,20 +7,19 @@ const rnd = (i) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s
 // What enters how, once, when it scrolls into view. The names are keyframes in motion.css.
 const entrances = [
   ['wipe', 'main .wrap h2, .continue h2'],
-  ['rise', '.lead, .tracks-head p, .play-copy > p, .keys div, .faq-grid > div:first-child p, .screens li > :not(.crt), .combo, #shuffle, .enter .btn, .pitch, #coin-key, .way, #directions, .place, .continue .btn'],
+  ['rise', '.lead, .tracks-head p, .play-copy > p, .keys div, .faq-grid > div:first-child p, .screens li > :not(.crt), .combo, #shuffle, .enter .btn, .pitch, #coin-key, .way, #directions, .place, .continue-subtitle, .continue .btn'],
   ['power', '.wrap .crt'],
   ['row', '.track-list li, #routes li, #board tr, #faqs details'],
   ['load', '.slots li'],
   ['deal', '.photo, .level-head, .map'],
   ['step', '.steps li'],
-  ['pop', '.logos li, .count, .total'],
+  ['pop', '.logos li, .total'],
 ];
 
 // Animations for content that changes in place.
 const swaps = {
   wipe: [[{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 380, easing: 'steps(10)' }],
   rise: [[{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }],
-  tick: [[{ transform: 'scale(1.3)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' }],
 };
 export function swap(el, kind) { if (!reduced) el.animate(...swaps[kind]); }
 

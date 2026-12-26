@@ -29,6 +29,7 @@ export const config = {
   ],
 
   instagram: 'https://www.instagram.com/kjsit.s4ds/',
+  linkedin: 'https://www.linkedin.com/company/145646138/',
   website: 'https://s4ds.kjsieit.in/',
   email: 'community.s4ds@somaiya.edu',
 

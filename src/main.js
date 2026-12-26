@@ -10,6 +10,7 @@ $$('[data-register]').forEach((a) => { ext(a, config.registerUrl || config.insta
 $('[data-dates]').textContent = config.dates || 'Announced soon'; $('[data-venue]').textContent = config.venue; $('[data-prize]').textContent = config.prizePool || 'Announced soon';
 $$('[data-email]').forEach((a) => { a.href = `mailto:${config.email}`; if ('show' in a.dataset) a.textContent = config.email; });
 ext($('[data-ig]'), config.instagram); ext($('[data-web]'), config.website); if (config.whatsappUrl) { $('[data-wa]').hidden = false; ext($('[data-wa]'), config.whatsappUrl); }
+ext($('[data-instagram-chip]'), config.instagram); ext($('[data-linkedin-chip]'), config.linkedin);
 $('#s4prize').textContent = config.prizePool ? `Season 4 plays for ${config.prizePool}.` : 'Season 4 prizes are announced soon.';
 $('#sched-note').textContent = [!reduced && 'Scroll to run the whole event.', !config.scheduleConfirmed && 'These are season 3 times; season 4 times will be confirmed.'].filter(Boolean).join(' ');
 if (config.startsAt) {
@@ -86,5 +87,3 @@ initShooter($('#game'), $('#start'), $('#best'));
 
 initMotion();
 
-/* ── continue? ── */
-{ const c = $('#count'); let n = 9, id; if (!reduced) new IntersectionObserver(([e]) => { clearInterval(id); if (e.isIntersecting) { n = 9; c.textContent = n; id = setInterval(() => { n = n ? n - 1 : 9; c.textContent = n; swap(c, 'tick'); }, 1000); } }, { threshold: .6 }).observe(c); }
