@@ -20,12 +20,12 @@ export const config = {
   venue: 'KJSIT, Sion, Mumbai',
   address: 'Somaiya Ayurvihar Complex, Eastern Express Highway, near Everard Nagar, Sion (East), Mumbai 400022',
 
-  // The three season 4 tracks. While a name is empty its screen stays locked.
+  // The three season 4 tracks.
   // `scene` is the pixel animation: cloud, ai, data, chain, xr, web or sec.
   tracks: [
-    { name: '', text: '', scene: 'ai' },
-    { name: '', text: '', scene: 'web' },
-    { name: '', text: '', scene: 'cloud' },
+    { name: 'Community Wellbeing', text: '', scene: 'ai' },
+    { name: 'Automation & Industrial Productivity', text: '', scene: 'web' },
+    { name: 'Explainable AI', text: '', scene: 'cloud' },
   ],
 
   instagram: 'https://www.instagram.com/kjsit.s4ds/',
